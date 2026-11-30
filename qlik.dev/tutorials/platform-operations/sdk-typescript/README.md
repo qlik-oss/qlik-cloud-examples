@@ -12,6 +12,12 @@ Example js implementations of various tutorials from [Qlik Platform Operations t
 
 * `npm install`
 
+## Authentication
+
+For tenant provisioning, supply the organization-level OAuth credentials in
+`--clientId` and `--clientSecret`. See [authentication for tenant provisioning](../README.md#authentication-for-tenant-provisioning)
+for the source tenant and destination registration host.
+
 ## Running
 
 ### Dotenv

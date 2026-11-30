@@ -15,6 +15,12 @@ conda activate qlik-platform-ops-examples
 pip install -r requirements.txt
 ```
 
+### Authentication
+
+For tenant provisioning, supply the organization-level OAuth credentials in
+`--client-id` and `--client-secret`. See [authentication for tenant provisioning](../README.md#authentication-for-tenant-provisioning)
+for the source tenant and destination registration host.
+
 ### Running
 
 * [Create a tenant](https://qlik.dev/tutorials/create-a-tenant), example usage:

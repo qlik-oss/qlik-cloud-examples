@@ -8,6 +8,18 @@ Example [Postman](https://www.postman.com/) API collection which demonstrates va
 * [Postman](https://www.postman.com/), or an alternative API collection tool such as [Hoppscotch](https://hoppscotch.io/)
 * The relevant input variables for the initial collection variables (these can be found in the collection definition)
 
+### Authentication
+
+For tenant provisioning, set the collection's `client_id` and `client_secret`
+to your organization-level OAuth credentials. See [authentication for tenant
+provisioning](../README.md#authentication-for-tenant-provisioning) for the signed
+license key and token exchanges.
+
+The collection uses one `region` variable for the source tenant, registration
+host, and target tenant. To provision in a different region from the source
+tenant, use the [cURL example](../curl-bash), which takes the source tenant
+hostname and the destination registration hostname separately.
+
 ### Running the collection
 
 To run the whole collection, go to the collection Variables tab and set the variables as per the linked tutorial, which contains more detailed descriptions about each variable and example values. The collection uses javascript in `Tests` to assist with passing access tokens and other variables between steps, and also to confirm the expected response code for each request. Temporary variables are saved in the collection to help you explore the process, so after running the collection the collection variable list will be considerably larger.
