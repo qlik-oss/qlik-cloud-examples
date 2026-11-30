@@ -34,7 +34,22 @@ function create_tenant() {
                   -H "Content-Type: application/json" \
                   -d '{"licenseKey": "'"${license_key}"'"}')
   then
-    echo "ERROR: Failed to create tenant using '${TENANT_REGISTRATION_HOSTNAME}'."
+    echo "ERROR: Failed to create tenant using '${TENANT_REGISTRATION_HOSTNAME}'." >&2
+
+    local error_details
+    if [[ -z "$tenant" ]]; then
+      echo "The registration endpoint returned no response body." >&2
+    elif error_details=$(jq -ce '
+      objects
+      | {errors, code, title, detail, message}
+      | with_entries(select(.value != null))
+      | select(length > 0)
+    ' <<< "$tenant" 2>/dev/null); then
+      printf '%s\n' "$error_details" >&2
+    else
+      echo "The registration endpoint returned an unrecognized error response." >&2
+    fi
+
     exit 1
   else
     readonly new_tenant_hostname=$(echo "${tenant}" | jq -r -e '.hostnames[0]')
