@@ -7,7 +7,7 @@ function setup_cli_contexts() {
   if ! qlik context create \
          --oauth-client-id "${OAUTH_CLIENT_ID}" \
          --oauth-client-secret "${OAUTH_CLIENT_SECRET}" \
-         --server "http://${SOURCE_TENANT_HOSTNAME}" "${SOURCE_TENANT_HOSTNAME}" > /dev/null 2>&1;
+         --server "https://${SOURCE_TENANT_HOSTNAME}" "${SOURCE_TENANT_HOSTNAME}" > /dev/null 2>&1;
   then
     # Context already exists, update it.
     if ! qlik context update \
