@@ -27,16 +27,15 @@ async function checkAccessToTenant(sdkClient, tenantId) {
 }
 
 async function createTenantAdmin(sourceTenantClient, targetTenantClient, tenantAdminMail) {
-  const resp = await sourceTenantClient.users.getUsers({ filter: `email eq "${tenantAdminMail}"` });
-  if (resp.data && resp.data.length === 0) {
-    throw Error(`No user with email '${tenantAdminMail}' exists in the tenant '${sourceTenantClient.auth.config.host}.`);
+  const [sourceTenantAdminUser] = await sourceTenantClient.users.getUsers({ filter: `email eq "${tenantAdminMail}"` });
+  if (!sourceTenantAdminUser) {
+    throw Error(`No user with email '${tenantAdminMail}' exists in the tenant '${sourceTenantClient.auth.config.host}'.`);
   }
-  const { data: [sourceTenantAdminUser] } = resp;
   console.info(`Retrieved user for email '${tenantAdminMail}' from tenant '${sourceTenantClient.auth.config.host}'.`);
   if (!sourceTenantAdminUser.roles.includes(ROLE_TENANT_ADMIN)) {
     throw Error(`The user with email '${tenantAdminMail}' is not a tenant admin in the tenant '${sourceTenantClient.auth.config.host}.`);
   }
-  const { data: targetTenantRoles } = await targetTenantClient.roles.getRoles({ filter: `name eq "${ROLE_TENANT_ADMIN}"` });
+  const targetTenantRoles = await targetTenantClient.roles.getRoles({ filter: `name eq "${ROLE_TENANT_ADMIN}"` });
   console.info(`Retrieved roles from tenant '${targetTenantClient.auth.config.host}'.`, targetTenantRoles);
 
   const targetTenantAdminRole = targetTenantRoles.find((role) => role.name === ROLE_TENANT_ADMIN);

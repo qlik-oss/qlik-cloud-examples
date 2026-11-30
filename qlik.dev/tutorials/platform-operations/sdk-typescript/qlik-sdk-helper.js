@@ -2,18 +2,41 @@ const { AuthType, default: Qlik, Auth } = require('@qlik/sdk');
 const { default: generateSignedToken } = require('@qlik/sdk/generateSignedToken');
 
 const createSdkClient = async (oauthClientId, oauthClientSecret, tenantHostname) => {
-  const oauthQlik = new Qlik({
-    authType: AuthType.OAuth2,
-    host: tenantHostname,
-    clientId: oauthClientId,
-    clientSecret: oauthClientSecret,
+  const tenantUrl = new URL(
+    /^https?:\/\//i.test(tenantHostname) ? tenantHostname : `https://${tenantHostname}`,
+  );
+  if (tenantUrl.protocol !== 'https:') {
+    throw new Error('Use an HTTPS host for the OAuth token exchange.');
+  }
+
+  // The SDK adds user_default. Omit scope so each host grants its supported scopes.
+  const response = await fetch(new URL('/oauth/token', tenantUrl), {
+    method: 'POST',
+    redirect: 'error',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      client_id: oauthClientId,
+      client_secret: oauthClientSecret,
+      grant_type: 'client_credentials',
+    }),
   });
-  const authProps = await oauthQlik.auth.authorize();
+
+  if (!response.ok) {
+    throw new Error(`OAuth token request to ${tenantUrl.host} failed (HTTP ${response.status})`);
+  }
+
+  const { access_token: accessToken } = await response.json();
+  if (typeof accessToken !== 'string' || !accessToken) {
+    throw new Error(`OAuth response from ${tenantUrl.host} did not contain an access token`);
+  }
 
   return new Qlik({
-    host: tenantHostname,
+    host: tenantUrl.origin,
     authType: AuthType.APIKey,
-    apiKey: authProps.access_token,
+    apiKey: accessToken,
   });
 };
 
